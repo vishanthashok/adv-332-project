@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, Clapperboard, Heart, LayoutDashboard, LoaderCircle, LogOut, Menu, Settings as SettingsIcon, ShieldCheck, Target, Users, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, Clapperboard, Heart, LayoutDashboard, LoaderCircle, Menu, Settings as SettingsIcon, ShieldCheck, Target, Users, X } from 'lucide-react';
 import { BrainCircuit, Map, Radar as RadarIcon, Dumbbell } from 'lucide-react';
 import { Intelligence, Heatmaps, Radar, Drills } from './AnalysisViews';
 import { Context } from './context';
@@ -60,7 +60,6 @@ export default function App(){const [data,setData]=useState<Workspace|null>(null
      <div className="coach-profile">
       <div className="avatar small">{initials(data.team.coach)}</div>
       <span><strong>{data.team.coach}</strong><small>Coach workspace</small></span>
-      {import.meta.env.VITE_DEMO_AUTH === 'true' && <form action="/sign-out" method="post"><button className="icon-btn" aria-label="Sign out" title="Sign out"><LogOut size={16}/></button></form>}
      </div>
     </div>
    </aside>

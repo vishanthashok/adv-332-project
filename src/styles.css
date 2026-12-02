@@ -126,8 +126,6 @@ select { cursor: pointer; }
 .nav-count { margin-left: auto; padding: 0 5px; border-radius: 3px; background: var(--well); font: 11px var(--mono); color: var(--quiet); }
 .sidebar-bottom { margin-top: auto; padding: 12px 8px 0; }
 .coach-profile { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 12px 5px; margin-top: 8px; }
-.coach-profile form { margin-left: auto; }
-.coach-profile .icon-btn { width: 28px; height: 28px; }
 .main-shell { min-width: 0; margin-left: var(--sidebar); }
 .topbar { position: sticky; top: 0; z-index: 20; height: var(--topbar); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 22px; background: var(--rail); border-bottom: 1px solid var(--line); }
 .topbar > div { display: flex; align-items: center; gap: 11px; min-width: 0; }
