@@ -20,7 +20,7 @@ function signIn(destination, error, status = 200, ready = true) {
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
       'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
+      'Referrer-Policy': 'same-origin',
     },
   });
 }
@@ -77,7 +77,12 @@ export async function demoGate(request, env) {
     if (request.method !== 'POST') {
       return new Response(null, { status: 405, headers: { ...noStore, Allow: pathname === '/sign-in' ? 'GET, POST' : 'POST' } });
     }
-    if (request.headers.get('origin') !== url.origin) {
+    // Fetch Metadata uses the browser-facing origin, including on Vercel aliases.
+    const fetchSite = request.headers.get('sec-fetch-site');
+    const sameOrigin = fetchSite === null
+      ? request.headers.get('origin') === url.origin
+      : fetchSite === 'same-origin';
+    if (!sameOrigin) {
       return new Response('Request origin is invalid.', { status: 403, headers: noStore });
     }
     if (pathname === '/sign-out') {
