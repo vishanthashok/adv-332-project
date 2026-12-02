@@ -4,14 +4,21 @@ A complete browser-based soccer film-room demo, rebuilt for ADV 332. Includes th
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvishanthashok%2Fadv-332-project)
 
-## Deploy without writing code
+## Deploy a private demo on Vercel
 
-1. Click **Deploy with Vercel** above, or import this repository at https://vercel.com/new.
-2. Select the **main** branch and leave the root directory blank.
-3. Vercel detects **Vite**. Build: `npm run build`. Output: `dist`.
-4. Click **Deploy**. No environment variables, database, API keys, or paid AI service are required.
+Import this repository into Vercel as a Vite project with the root directory blank. In **Settings → Environment Variables**, set these values for **Production**. Set them for **Preview** as well if you want to sign into branch previews.
 
-`vercel.json` includes route fallbacks, so opening or refreshing a film-room URL works after deployment.
+| Name | Value |
+| --- | --- |
+| `DEMO_EMAIL` | The email you want to use as the demo username |
+| `DEMO_PASSWORD` | A long, unique password for this demo |
+| `DEMO_SESSION_SECRET` | A separate random signing key. Generate one with `openssl rand -hex 32`. |
+
+Keep all three as server-side variables, without a `VITE_` prefix. Deploy or redeploy after setting them. A fresh visit opens **Sign in to Filmiq**, and successful sign-in opens the overview or the original workspace link. Use the sign-out icon next to the coach profile to end the session.
+
+The route guard covers pages, scripts, and demo media on deployments of this version. Missing variables keep the workspace locked. The password gate controls access to the deployment. Assets and code in a public repository remain public, as do earlier public deployments unless their access is changed separately.
+
+The standalone Vite development server opens the workspace directly. Use `vercel dev` with the three Development variables to exercise the sign-in flow locally.
 
 ## A five-minute presentation
 
@@ -46,7 +53,7 @@ The six curated demo moments also have **downloadable MP4 excerpts** (13–21 se
 ## Deliberate demo boundaries
 
 - **No machine learning.** The demo video has curated, labeled film-study prompts. New uploads require manual tagging; no analysis is silently fabricated.
-- **No accounts or cloud storage.** Data remains in the current browser on the current origin. Player/parent views are same-browser previews, not authenticated portals. Publication sends no messages.
+- **Single demo login.** The deployed sign-in shares one configured credential pair. Data remains in the current browser on the current origin. Player and parent views share that workspace, and publication sends no messages.
 - Clearing site data or moving to another browser/device loses access to locally stored work. Keep original video files and export notes as a backup. Persistent-storage permission depends on the browser.
 - Supports videos up to 1 GB, subject to available browser quota. H.264 MP4 and WebM are recommended; MOV/HEVC compatibility varies by browser. Long videos need adequate local disk space.
 - Manual clips are stored as start/end ranges over the original video, not rendered new files. Six fixed demo clips are supplied as downloadable MP4s; arbitrary uploaded-clip rendering is not implemented.
@@ -75,7 +82,7 @@ npm run build
 npm run preview
 ```
 
-Automated tests cover seeded heatmap determinism and bounds, complete training templates, radar dimensions, publication into the persisted player inbox, stored video persistence, match/media cleanup, review and training persistence, range validation, time conversion, safe CSV exports, and prevention of stale demo-clip downloads. GitHub Actions runs tests and a production build.
+Automated tests cover seeded heatmap determinism and bounds, complete training templates, radar dimensions, publication into the persisted player inbox, stored video persistence, match/media cleanup, review and training persistence, range validation, time conversion, safe CSV exports, and prevention of stale demo-clip downloads. The suite also checks demo sign-in, session rotation, sign-out, deep links, and access to static assets. GitHub Actions runs tests and a production build.
 
 Built with React, TypeScript, Vite, IndexedDB, and Lucide.
 
