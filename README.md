@@ -22,20 +22,21 @@ The standalone Vite development server opens the workspace directly. Use `vercel
 
 ## A five-minute presentation
 
-1. Enter the workspace and select **Match intelligence** under **DEMO ANALYSIS** in the left navigation. Show the match summary, three strengths and three development focuses.
-2. Click **0:37–0:50 Watch evidence**. The existing clip viewer plays that passage of the bundled PSG–Barcelona video. Close the viewer.
-3. Open **Player heatmaps**. Select Hakimi, switch between first and second half, then select Safonov and toggle sample points. The coordinates are deterministic positional examples, not tracking data.
-4. Open **Development radar**. Select a player, compare the five previous/current demo values and click a dimension for its coaching explanation and video reference. Both profiles are fictional; no previous match has been analyzed.
-5. Return to **Match intelligence** and choose **Build a training drill** under a development focus. Generate a drill, then generate its alternate variation. Each plan includes duration, setup, instructions and coaching cues.
-6. Select **Assign & publish feedback**, choose a roster player and drill, and edit the coaching cue. Publish, then select **Open player inbox**. The correct player is selected automatically.
-7. Watch the published source clip, mark it reviewed and complete the drill checklist. Refresh to demonstrate persistence. The parent view and existing development activity counts also use the same published feedback.
-8. The original film room, annotations, Keep/Skip, roster management, video import and CSV export remain available. Imported videos require manual tagging.
+1. Open either **PSG vs Barcelona** or **Passing options and the 2-v-1** from the dashboard. Choose a key moment, select **Inspect frame**, and open **Video analytics** to see clip coverage, topic counts, and the timestamped timeline.
+2. To explore the original coaching workflow, open **Edit coaching notes** from the PSG study or choose **Match analysis** from the sidebar.
+3. In Match analysis, click **0:37–0:50 Watch evidence**. The existing clip viewer plays that passage of the bundled PSG–Barcelona video. Close the viewer.
+4. Open **Player heatmaps**. Select Hakimi, switch between first and second half, then select Safonov and toggle sample points. The coordinates are deterministic positional examples, not tracking data.
+5. Open **Development radar**. Select a player, compare the five previous/current demo values and click a dimension for its coaching explanation and video reference. Both profiles are fictional; no previous match has been analyzed.
+6. Return to **Match analysis** and choose **Build a training drill** under a development focus. Generate a drill, then generate its alternate variation. Each plan includes duration, setup, instructions and coaching cues.
+7. Select **Assign & publish feedback**, choose a roster player and drill, and edit the coaching cue. Publish, then select **Open player inbox**. The correct player is selected automatically.
+8. Watch the published source clip, mark it reviewed and complete the drill checklist. Refresh to demonstrate persistence. The parent view and existing development activity counts also use the same published feedback.
+9. The original film room, annotations, Keep/Skip, roster management, video import and CSV export remain available. Imported videos require manual tagging.
 
 The six curated demo moments also have **downloadable MP4 excerpts** (13–21 seconds each), with individual thumbnails. Download links remain available only while the original curated start/end ranges are unchanged.
 
 ## What works
 
-- AI Match Intelligence demo: curated summary, three strengths, three weaknesses, six timestamped video references.
+- Match analysis: curated summary, three strengths, three weaknesses, six timestamped video references.
 - Interactive SVG player heatmaps with seeded role-based coordinates, starting-player selection, half toggle and sample-point toggle.
 - Five-axis player development radar with fictional previous/current comparison, accessible numeric table and evidence explanations.
 - Template-based drill generation: two variations per weakness, downloadable plan, coach-edited feedback publishing into the existing player inbox.
@@ -59,11 +60,13 @@ The six curated demo moments also have **downloadable MP4 excerpts** (13–21 se
 - Manual clips are stored as start/end ranges over the original video, not rendered new files. Six fixed demo clips are supplied as downloadable MP4s; arbitrary uploaded-clip rendering is not implemented.
 - No billing, camera-platform integrations, voice recording, AI chat, or measured player performance scoring. Heatmaps and radar values are explicitly labeled DEMO DATA; drill generation uses seeded templates. Radar references are team-level teaching examples, not verified individual performance evidence.
 
-## Demo video
+## Demo videos
 
 [PSG–Barcelona — compressed demo MP4](https://raw.githubusercontent.com/vishanthashok/adv-332-project/main/public/psg-barcelona-demo.mp4)
 
-User-supplied CBS Sports Golazo footage. The 1080p original is compressed to a 540p H.264/AAC full video, with six 720p excerpts and individual thumbnails. Broadcaster watermarks remain visible. Credits and transformation details are in [ATTRIBUTION.md](ATTRIBUTION.md). The roster includes both confirmed matchday squads (46 players), with club, shirt number, and starter/bench status. Analysis and drills are curated demo suggestions, not statements from club staff. No Creative Commons license is claimed for this source.
+[Passing options and the 2-v-1](public/studies/passing-options.mp4) is a 41-second, user-supplied tactical recording with five guided moments. Both studies show metrics derived from their hand-tagged chapter ranges and topics.
+
+The PSG study uses user-supplied CBS Sports Golazo footage. The 1080p original is compressed to a 540p H.264/AAC full video, with six 720p excerpts and individual thumbnails. Broadcaster watermarks remain visible. Credits and transformation details are in [ATTRIBUTION.md](ATTRIBUTION.md). The roster includes both confirmed matchday squads (46 players), with club, shirt number, and starter/bench status. Analysis and drills are curated demo suggestions, not statements from club staff. No Creative Commons license is claimed for this source.
 
 ## Local development
 

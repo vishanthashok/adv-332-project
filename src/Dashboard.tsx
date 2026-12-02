@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Clapperboard, Clock3, Film, Play, Plus, Search, SlidersHorizontal, Target, Upload, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BarChart3, CheckCircle2, Clapperboard, Clock3, Dumbbell, Film, Map, Play, Plus, Radar, Search, SlidersHorizontal, Target, Upload } from 'lucide-react';
 import { useApp } from './context';
 import { clock, shortDate, type Match, type Moment, type Status } from './data';
+import { filmStudies, type FilmStudy } from './filmStudies';
 import { Badge, Empty, Logo, PageHead, Pitch, SectionHead } from './ui';
 
 const reviewStatuses: { id: Status; label: string }[] = [
@@ -102,103 +103,96 @@ function ReviewStatus({ moments }: { moments: Moment[] }) {
   </section>;
 }
 
-function MatchTimeline({ match, moments }: { match: Match; moments: Moment[] }) {
-  const slots = Array.from({ length: 16 }, () => [] as Moment[]);
-  const duration = Math.max(1, match.duration);
-  moments.forEach(moment => slots[Math.max(0, Math.min(15, Math.floor(moment.start / duration * 16)))].push(moment));
-  const maxCount = Math.max(1, ...slots.map(slot => slot.length));
-  return <section className="module panel overview-timeline">
-    <div className="module-head"><h2><Clock3 size={15}/> Moment timeline</h2><span>{moments.length} marked · {clock(match.duration)}</span></div>
-    {moments.length ? <div className="overview-plot">
-      <div className="timeline-axis" aria-hidden="true"><span>{maxCount}</span><span>0</span></div>
-      <div className="overview-chart" role="img" aria-label={`Moments by time in ${matchTitle(match)}. ${[...moments].sort((a, b) => a.start - b.start).map(moment => `${clock(moment.start)} ${moment.title}`).join(' ')}`}>
-        {slots.map((slot, index) => <div className="overview-bar" key={index} title={slot.length ? slot.map(moment => `${clock(moment.start)} ${moment.title}`).join('\n') : undefined}>
-          {slot.map(moment => <i className={`status-segment ${moment.status}`} key={moment.id} style={{ height: `${100 / maxCount}%` }}/>)}
-        </div>)}
-      </div>
-      <div className="overview-ticks">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{clock(match.duration * fraction)}</span>)}</div>
-    </div> : <p className="module-empty">Mark a moment in the film room to add it to this timeline.</p>}
-  </section>;
+function StudyCard({ study }: { study: FilmStudy }) {
+  const { navigate } = useApp();
+  return <button className="study-card" onClick={() => navigate(`/app/study/${study.id}`)}>
+    <span className="study-card-image"><img src={study.poster} alt=""/><span className="mono">{clock(Math.round(study.duration))}</span></span>
+    <span className="study-card-content">
+      <span>{study.subtitle} · {study.chapters.length} key moments</span>
+      <strong>{study.title}</strong>
+      <small>{study.summary}</small>
+      <i aria-hidden="true"><Play size={15} fill="currentColor"/></i>
+    </span>
+  </button>;
 }
 
 export function Dashboard() {
   const { data, navigate, openUpload } = useApp();
   const pending = data.moments.filter(moment => moment.status === 'pending');
   const published = data.moments.filter(moment => moment.status === 'published');
-  const latest = [...data.matches].sort((a, b) => b.createdAt - a.createdAt);
-  const focusMatch = latest.find(match => pending.some(moment => moment.matchId === match.id)) ?? latest[0];
-  const focusMoments = focusMatch ? data.moments.filter(moment => moment.matchId === focusMatch.id) : [];
-  const nextMoments = [...pending].sort((a, b) => a.start - b.start).slice(0, 3);
-  const openMatch = (id: string) => navigate('/app/review/' + id);
-  const imported = data.matches.filter(match => !match.sample).length;
+  const uploaded = data.matches.filter(match => !match.sample).sort((first, second) => second.createdAt - first.createdAt);
+  const nextMoments = pending.filter(moment => data.matches.some(match => match.id === moment.matchId)).sort((first, second) => first.start - second.start).slice(0, 3);
+  const tools = [
+    { icon: BarChart3, label: 'Match analysis', path: '/app/intelligence' },
+    { icon: Map, label: 'Player heatmaps', path: '/app/heatmaps' },
+    { icon: Radar, label: 'Development radar', path: '/app/radar' },
+    { icon: Dumbbell, label: 'Training drills', path: '/app/drills' },
+  ];
 
-  return <>
-    <PageHead eyebrow={`${data.team.name} / ${data.team.season}`} title="Match overview" description="Review footage and track coaching feedback across your matches.">
-      <button className="btn primary" onClick={openUpload}><Upload size={16}/>Import match</button>
+  return <div className="dashboard-page">
+    <PageHead title="Film room" description="Watch a guided video or pick up where you left off reviewing clips.">
+      <button className="btn primary" onClick={openUpload}><Upload size={16}/>Import footage</button>
     </PageHead>
+    <section>
+      <SectionHead title="Guided video studies" action={() => navigate('/app/matches')} label="Video library"/>
+      <div className="study-cards">{filmStudies.map(study => <StudyCard key={study.id} study={study}/>)}</div>
+    </section>
+    <section>
+      <SectionHead title="Analysis tools"/>
+      <div className="dashboard-links">{tools.map(tool => <button key={tool.path} onClick={() => navigate(tool.path)}><tool.icon size={17}/>{tool.label}</button>)}</div>
+    </section>
     <div className="stats-grid" aria-label="Workspace summary">
       {[
-        { icon: Film, count: data.matches.length, label: 'Matches', detail: `${imported} imported · ${data.matches.length - imported} sample` },
-        { icon: Clock3, count: pending.length, label: 'To review', detail: 'Pending coaching decisions' },
-        { icon: CheckCircle2, count: published.length, label: 'Published', detail: `${published.filter(item => item.watched).length} reviewed by players` },
-        { icon: Users, count: data.players.length, label: 'Roster', detail: 'Matchday and custom players' },
+        { icon: Film, count: filmStudies.length, label: 'Guided videos' },
+        { icon: Upload, count: uploaded.length, label: 'Your uploads' },
+        { icon: Clock3, count: pending.length, label: 'Clips to review' },
+        { icon: CheckCircle2, count: published.length, label: 'Clips published' },
       ].map(metric => <div className="stat-card" key={metric.label}>
-        <div><span>{metric.label}</span><metric.icon size={17}/></div><strong>{metric.count}</strong><small>{metric.detail}</small>
+        <div><span>{metric.label}</span><metric.icon size={17}/></div><strong>{metric.count}</strong>
       </div>)}
     </div>
     <div className="overview-grid">
-      <div className="overview-main">
-        <section className="module panel">
-          <div className="module-head"><h2><Clapperboard size={15}/> Match in focus</h2>{focusMatch && <Badge tone={focusMatch.sample ? 'blue' : 'green'}>{focusMatch.sample ? 'Curated demo' : 'Local footage'}</Badge>}</div>
-          {focusMatch ? <>
-            <button className="focus-film" onClick={() => openMatch(focusMatch.id)} aria-label={`Open film room for ${matchTitle(focusMatch)}`}>
-              {focusMatch.poster ? <img src={focusMatch.poster} alt=""/> : <Pitch compact/>}
-              <div className="focus-film-meta"><div><span className="eyebrow">{shortDate(focusMatch.date)} · {focusMatch.competition}</span><h3>{matchTitle(focusMatch)}</h3></div>{focusMatch.score && <span className="focus-score">{focusMatch.score}</span>}</div>
-              <span className="art-play"><Play size={19} fill="currentColor"/></span>
-            </button>
-            <div className="module-footer"><span>{focusMatch.venue} · {clock(focusMatch.duration)} total footage</span><button className="text-btn" onClick={() => openMatch(focusMatch.id)}>Open film room<ArrowUpRight size={15}/></button></div>
-          </> : <Empty title="Your match library is empty" body="Import footage to start a review." action={openUpload} label="Import match"/>}
-        </section>
-        {focusMatch && <MatchTimeline match={focusMatch} moments={focusMoments}/>}
-      </div>
-      <aside className="overview-side">
-        <ReviewStatus moments={data.moments}/>
-        <section className="module panel">
-          <div className="module-head"><h2><Clock3 size={15}/> Review queue</h2><Badge tone="amber">{pending.length} pending</Badge></div>
-          {nextMoments.length ? <div className="overview-queue">
-            {nextMoments.map(moment => <button key={moment.id} onClick={() => navigate(`/app/review/${moment.matchId}?moment=${encodeURIComponent(moment.id)}`)}>
-              <span className="queue-still">{moment.poster ? <img src={moment.poster} alt=""/> : <Film size={17}/>}</span>
-              <span><small>{clock(moment.start)} · {moment.category}</small><strong>{moment.title}</strong></span>
-              <ArrowUpRight size={14}/>
-            </button>)}
-          </div> : <p className="module-empty">You’re caught up. New moments appear here when you mark them in the film room.</p>}
-        </section>
-      </aside>
+      <section className="module panel">
+        <div className="module-head"><h2><Clock3 size={16}/>Continue reviewing</h2></div>
+        {nextMoments.length ? <div className="overview-queue">
+          {nextMoments.map(moment => <button key={moment.id} onClick={() => navigate(`/app/review/${moment.matchId}?moment=${encodeURIComponent(moment.id)}`)}>
+            <span className="queue-still">{moment.poster ? <img src={moment.poster} alt=""/> : <Film size={17}/>}</span>
+            <span><small>{clock(moment.start)} · {matchTitle(data.matches.find(match => match.id === moment.matchId)!)}</small><strong>{moment.title}</strong></span>
+            <ArrowUpRight size={14}/>
+          </button>)}
+        </div> : <p className="module-empty">You’re caught up. Mark a clip in the film room to add it here.</p>}
+      </section>
+      <ReviewStatus moments={data.moments}/>
     </div>
-    {latest.length > 1 && <section className="recent-matches"><SectionHead title="Recent matches" action={() => navigate('/app/matches')}/><div className="library-grid">{latest.slice(0, 3).map(match => <MatchCard key={match.id} match={match}/>)}</div></section>}
-  </>;
+    {uploaded.length > 0 && <section><SectionHead title="Your recent uploads" action={() => navigate('/app/matches')}/><div className="library-grid">{uploaded.slice(0, 3).map(match => <MatchCard key={match.id} match={match}/>)}</div></section>}
+  </div>;
 }
 
 export function Matches() {
   const { data, openUpload } = useApp();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState('All matches');
+  const [filter, setFilter] = useState('All videos');
+  const normalizedQuery = query.trim().toLowerCase();
+  const studies = filmStudies.filter(study => (filter === 'All videos' || filter === 'Guided studies') &&
+    (study.title + ' ' + study.subtitle).toLowerCase().includes(normalizedQuery));
   const list = [...data.matches].sort((a, b) => b.createdAt - a.createdAt).filter(match =>
-    (match.opponent + ' ' + matchTitle(match)).toLowerCase().includes(query.toLowerCase()) && (
-      filter === 'All matches' || (filter === 'My uploads' && !match.sample)
-      || (filter === 'Sample matches' && match.sample)
+    (match.opponent + ' ' + matchTitle(match)).toLowerCase().includes(normalizedQuery) && (
+      (filter === 'All videos' && !match.sample) || (filter === 'My uploads' && !match.sample)
       || (filter === 'Needs review' && data.moments.some(moment => moment.matchId === match.id && moment.status === 'pending'))
     )
   );
   return <>
-    <PageHead title="Match library" description="Search imported footage and open a match for review."><button className="btn primary" onClick={openUpload}><Upload size={17}/>Import match</button></PageHead>
+    <PageHead title="Video library" description="Choose a guided study or open your own footage."><button className="btn primary" onClick={openUpload}><Upload size={17}/>Import match</button></PageHead>
     <div className="toolbar">
-      <label className="search-field"><Search size={17}/><input placeholder="Search opponents…" aria-label="Search matches" value={query} onChange={event => setQuery(event.target.value)}/></label>
-      <label className="filter-select"><SlidersHorizontal size={16}/><select aria-label="Filter matches" value={filter} onChange={event => setFilter(event.target.value)}>{['All matches', 'My uploads', 'Needs review', 'Sample matches'].map(value => <option key={value}>{value}</option>)}</select></label>
+      <label className="search-field"><Search size={17}/><input placeholder="Search videos…" aria-label="Search videos" value={query} onChange={event => setQuery(event.target.value)}/></label>
+      <label className="filter-select"><SlidersHorizontal size={16}/><select aria-label="Filter matches" value={filter} onChange={event => setFilter(event.target.value)}>{['All videos', 'Guided studies', 'My uploads', 'Needs review'].map(value => <option key={value}>{value}</option>)}</select></label>
     </div>
-    {list.length ? <div className="library-grid">
-      {list.map(match => <MatchCard key={match.id} match={match}/>)}
-      <button className="import-card" onClick={openUpload}><Plus size={22}/><strong>Import footage</strong><span>MP4 or WebM</span></button>
-    </div> : <Empty title={query || filter !== 'All matches' ? 'No matching footage' : 'Your match library is empty'} body={query || filter !== 'All matches' ? 'Try a different opponent or filter.' : 'Import a match or training video to begin.'} action={openUpload} label="Import match"/>}
+    {studies.length > 0 && <section className="library-studies"><SectionHead title="Guided studies"/><div className="study-cards">{studies.map(study => <StudyCard key={study.id} study={study}/>)}</div></section>}
+    {list.length > 0 && <section>
+      <SectionHead title={filter === 'Needs review' ? 'Videos to review' : 'Your uploads'}/>
+      <div className="library-grid">{list.map(match => <MatchCard key={match.id} match={match}/>)}</div>
+    </section>}
+    {!studies.length && !list.length && <Empty title="No matching videos" body="Try another search or import a video." action={openUpload} label="Import footage"/>}
+    {filter === 'All videos' && !normalizedQuery && <button className="btn secondary library-import" onClick={openUpload}><Plus size={17}/>Import footage</button>}
   </>;
 }

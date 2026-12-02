@@ -29,3 +29,7 @@ Lucide icons: ISC license. Tactical illustration is original SVG artwork made fo
 - Àlex Campos position: official FC Barcelona player profile, https://www.fcbarcelona.com/en/football/barca-b/players/4551822/alex-campos
 
 Both squads contain 11 starters and 12 named bench players. Bench inclusion does not mean the player appeared. Training suggestions and review counts are demo application content, not published player performance metrics.
+
+## Passing options and the 2-v-1
+
+The user supplied a screen recording for the second guided study. The recording was transcoded to H.264 MP4 for browser playback. Its original graphics are part of the footage. Filmiq adds hand-tagged chapter ranges and labels on selected paused frames.

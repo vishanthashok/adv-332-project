@@ -39,3 +39,12 @@
 .guided-watch-caption{max-width:88%}
 .guided-note{font-size:10px}
 }
+
+.guided-toolbar button { font-size: 12px; }
+.guided-pause-caption > strong { font-size: 14px; }
+.guided-pause-caption > span { font-size: 11px; letter-spacing: 0; }
+.guided-note { font-size: 13px; }
+.guided-note strong { font-size: 13px; letter-spacing: 0; }
+@media (max-width: 560px) {
+  .guided-toolbar button { font-size: 10px; }
+}
